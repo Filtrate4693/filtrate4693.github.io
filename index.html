@@ -1,10 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103a38"><title>KSSC 2027 Calendar Exporter</title>
 <style>
-:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17312f;background:#f2f6f4}*{box-sizing:border-box}body{margin:0}header{background:#103a38;color:white;padding:30px max(20px,calc((100vw - 1000px)/2))}h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}header p{color:#d5e8df;margin-bottom:0}main{max-width:1000px;margin:24px auto;padding:0 16px 40px}.card{background:white;border:1px solid #dbe7e2;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17312f0a}h2{margin:0 0 14px;font-size:1.18rem}.muted{color:#54716a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.choice{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #dbe7e2;border-radius:9px;cursor:pointer}.choice:has(input:checked){background:#e7f5ed;border-color:#3e9974}.choice input{accent-color:#13734e;width:18px;height:18px}button{border:0;border-radius:9px;padding:12px 17px;cursor:pointer;font-weight:650;background:#126b50;color:white}button.secondary{background:#e4eee9;color:#164537}button:focus-visible,input:focus-visible{outline:3px solid #e5a633;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}.formats{display:flex;flex-wrap:wrap;gap:12px}.formats .choice{min-width:180px}.summary{font-weight:700;color:#0c6547}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:10px 9px;text-align:left;border-bottom:1px solid #e3ebe7}th{background:#f4f8f6;white-space:nowrap}td:nth-child(1){white-space:nowrap}#status{min-height:24px}footer{color:#54716a;font-size:.88rem;padding:8px 0}.club-filter{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f5f9f6;align-items:center}.club-choice{display:inline-flex;align-items:center;gap:6px;padding:7px;border:1px solid #c9dfd2;border-radius:8px;cursor:pointer}.club-choice input{width:18px;height:18px;accent-color:#13734e}.event-groups{display:grid;gap:15px;margin-top:18px}.event-group{border:1px solid #dbe7e2;border-radius:10px;overflow:hidden}.event-group h3{background:#eff6f2;margin:0;padding:12px 15px;font-size:1rem}.event-row{display:flex;gap:12px;align-items:flex-start;padding:10px 15px;border-top:1px solid #e5eee9;cursor:pointer}.event-row:has(input:checked){background:#f2faf5}.event-row input{margin-top:4px;accent-color:#13734e;width:18px;height:18px;flex-shrink:0}.event-row strong{display:block}.event-row small{display:block;color:#54716a;margin-top:3px}.note{background:#fff7df;border-left:4px solid #c9941c;padding:12px 14px;border-radius:5px}select{padding:9px;border:1px solid #b4ccc1;border-radius:7px;max-width:100%}
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17312f;background:#f2f6f4}*{box-sizing:border-box}body{margin:0}header{background:#103a38;color:white;padding:30px max(20px,calc((100vw - 1000px)/2))}h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}header p{color:#d5e8df;margin-bottom:0}main{max-width:1000px;margin:24px auto;padding:0 16px 40px}.card{background:white;border:1px solid #dbe7e2;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17312f0a}h2{margin:0 0 14px;font-size:1.18rem}.muted{color:#54716a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.choice{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #dbe7e2;border-radius:9px;cursor:pointer}.choice:has(input:checked){background:#e7f5ed;border-color:#3e9974}.choice input{accent-color:#13734e;width:18px;height:18px}button{border:0;border-radius:9px;padding:12px 17px;cursor:pointer;font-weight:650;background:#126b50;color:white}button.secondary{background:#e4eee9;color:#164537}button:focus-visible,input:focus-visible{outline:3px solid #e5a633;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}.formats{display:flex;flex-wrap:wrap;gap:12px}.formats .choice{min-width:180px}.summary{font-weight:700;color:#0c6547}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:10px 9px;text-align:left;border-bottom:1px solid #e3ebe7}th{background:#f4f8f6;white-space:nowrap}td:nth-child(1){white-space:nowrap}#status{min-height:24px}footer{color:#54716a;font-size:.88rem;padding:8px 0}.prefix-overrides{padding:14px;margin:0 0 16px;background:#f4f9f6;border:1px solid #cfe1d7;border-radius:10px}.prefix-overrides[hidden]{display:none}.prefix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.prefix-entry{display:flex;flex-direction:column;gap:5px;font-size:.92rem;font-weight:600}.prefix-entry input{width:100%;padding:10px;border:1px solid #a9c5b7;border-radius:7px;font:inherit;font-weight:400}.prefix-entry input:focus-visible{outline:3px solid #e5a633;outline-offset:2px}.club-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;background:#f5f9f6}.club-choice{display:inline-flex;align-items:center;gap:6px;padding:7px;border:1px solid #c9dfd2;border-radius:8px;cursor:pointer}.club-choice input{width:18px;height:18px;accent-color:#13734e}.event-groups{display:grid;gap:15px;margin-top:18px}.event-group{border:1px solid #dbe7e2;border-radius:10px;overflow:hidden}.event-group h3{background:#eff6f2;margin:0;padding:12px 15px;font-size:1rem}.event-row{display:flex;gap:12px;align-items:flex-start;padding:10px 15px;border-top:1px solid #e5eee9;cursor:pointer}.event-row:has(input:checked){background:#f2faf5}.event-row input{margin-top:4px;accent-color:#13734e;width:18px;height:18px;flex-shrink:0}.event-row strong{display:block}.event-row small{display:block;color:#54716a;margin-top:3px}.note{background:#fff7df;border-left:4px solid #c9941c;padding:12px 14px;border-radius:5px}select{padding:9px;border:1px solid #b4ccc1;border-radius:7px;max-width:100%}
 </style></head><body><header><h1>KSSC 2027 Calendar Exporter</h1><p>Browse events grouped by discipline, tick the matches you plan to attend, and export your calendar.</p></header><main>
-<section class="card"><h2>1. Select event types</h2><div id="categories" class="grid"></div><div class="actions"><button type="button" id="all" class="secondary">Select all</button><button type="button" id="clear" class="secondary">Clear selection</button></div></section>
-<section class="card"><h2>2. Choose individual events</h2><p class="muted">Events are grouped by type. All categories are displayed initially. Tick the individual events you want to attend. Category checkboxes above can hide or show groups. Only ticked events are exported.</p><div class="actions"><button type="button" id="selectVisible" class="secondary">Select all visible events</button><button type="button" id="clearVisible" class="secondary">Clear individual events</button></div><div id="eventGroups" class="event-groups"></div></section>
+<section class="card"><h2>1. Select event types</h2><p id="loadStatus" role="status" aria-live="polite" class="muted">Loading events.csv...</p><div id="categories" class="grid"></div><div class="actions"><button type="button" id="all" class="secondary">Select all</button><button type="button" id="clear" class="secondary">Clear selection</button></div></section>
+<section class="card"><h2>2. Choose individual events</h2><label class="choice" style="margin-bottom:12px"><input type="checkbox" id="clubPrefix"> Add club name as prefix</label>
+<div id="prefixOverrides" class="prefix-overrides" hidden>
+  <p class="muted">Edit the prefix for each club. Leave a field empty to use the full club name.</p>
+  <div id="prefixRows" class="prefix-grid"></div>
+</div><p class="muted">Events are grouped by type. All categories are displayed initially. Tick the individual events you want to attend. Category checkboxes above can hide or show groups. Only ticked events are exported.</p><div class="actions"><button type="button" id="selectVisible" class="secondary">Select all visible events</button><button type="button" id="clearVisible" class="secondary">Clear individual events</button></div><div id="eventGroups" class="event-groups"></div></section>
 <section class="card"><h2>3. Select calendar formats</h2><div class="formats"><label class="choice"><input type="checkbox" name="format" value="ics" checked> ICS (universal)</label><label class="choice"><input type="checkbox" name="format" value="google"> Google CSV</label><label class="choice"><input type="checkbox" name="format" value="outlook"> Outlook CSV</label></div><p class="muted">ICS is recommended for Google, Apple, Samsung and Outlook. CSV exports use month/day/year dates.</p><button type="button" id="download">Generate and download</button><p id="status" role="status" aria-live="polite"></p></section>
 <section class="card"><h2>4. Selected event preview</h2><p class="summary" id="count"></p><label for="search">Search selected events</label> <input id="search" type="search" placeholder="Event, club or range" style="padding:9px;border:1px solid #b4ccc1;border-radius:7px;width:min(100%,280px)"><div class="tablewrap"><table><thead><tr><th>Date(s)</th><th>Event</th><th>Category</th><th>Club</th><th>Range</th></tr></thead><tbody id="preview"></tbody></table></div><p class="muted" id="previewNote"></p></section>
 <div class="note">Events are exported as all-day because the source calendar does not provide times for most events. The 09h00 AGM time remains in its title. Import into a test calendar first to avoid duplicates.</div><footer>Data: KSSC 2027 calendar, records loaded from events.csv. All processing and downloads happen in your browser. No sign-in or server required.</footer></main>
@@ -14,48 +18,105 @@ let EVENTS=[];
 let categories=[];
 const box=document.getElementById('categories'), preview=document.getElementById('preview'), status=document.getElementById('status');
 function selectedCategories(){return new Set([...document.querySelectorAll('input[name="category"]:checked')].map(x=>x.value));}
-const chosenIds=new Set();const excludedClubs=new Set();
-function clubName(e){return (e.Club||'').trim()||'Club not specified';}
-function clubAllowed(e){return !excludedClubs.has(e.Category+'|'+clubName(e));}
-function selectedEvents(){const chosen=selectedCategories();return EVENTS.filter(e=>chosen.has(e.Category)&&clubAllowed(e)&&chosenIds.has(e.Id));}
+const chosenIds=new Set();
+const hiddenClubs=new Set();
+function clubLabel(e){return (e.Club||'').trim()||'Club not specified';}
+function clubVisible(e){return !hiddenClubs.has(e.Category+'|'+clubLabel(e));}
+function selectedEvents(){const chosen=selectedCategories();return EVENTS.filter(e=>chosen.has(e.Category)&&clubVisible(e)&&chosenIds.has(e.Id));}
+const prefixOverrides=new Map();
+const defaultPrefixes={
+ 'kraaifontein':'KSSC',
+ 'somerset west':'S-West',
+ 'somerset -w':'S-West',
+ 'somerset-we':'S-West',
+ 'false bay':'F-Bay',
+ 'falsebay':'F-Bay',
+ 'excaliber':'Exc',
+ 'magnum':'Mag',
+ 'de doorns':'DeD',
+ 'bulawayo':'Bul',
+ 'bredasdorp':'Bred',
+ 'golden city':'Gold',
+ 'pietersburg':'Piet'
+};
+function prefixKey(name){return String(name||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function displayTitle(e){
+ if(!document.getElementById('clubPrefix').checked)return e.Title;
+ const club=String(e.Club||'').trim();if(!club)return e.Title;
+ const override=prefixOverrides.get(club);
+ const prefix=(override===undefined?club:override.trim()||club);
+ return prefix+' - '+e.Title;
+}
+function buildPrefixRows(){
+ const root=document.getElementById('prefixRows');root.replaceChildren();
+ const clubs=[...new Set(EVENTS.map(e=>String(e.Club||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ for(const club of clubs){
+  if(!prefixOverrides.has(club))prefixOverrides.set(club,defaultPrefixes[prefixKey(club)]||club);
+  const label=document.createElement('label');label.className='prefix-entry';
+  const text=document.createElement('span');text.textContent=club;
+  const input=document.createElement('input');input.type='text';input.value=prefixOverrides.get(club);input.setAttribute('aria-label','Prefix for '+club);
+  input.addEventListener('input',()=>{prefixOverrides.set(club,input.value);render();});
+  label.append(text,input);root.append(label);
+ }
+}
 function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function buildCategories(){box.replaceChildren();for(const category of categories){const label=make('label',undefined,'choice');const input=make('input');input.type='checkbox';input.name='category';input.value=category;input.checked=true;input.addEventListener('change',()=>{for(const e of EVENTS.filter(e=>e.Category===category)){if(input.checked)chosenIds.add(e.Id);else chosenIds.delete(e.Id);}render();});label.append(input,document.createTextNode(category+' ('+EVENTS.filter(e=>e.Category===category).length+')'));box.append(label);}}
 document.getElementById('all').addEventListener('click',()=>{document.querySelectorAll('input[name="category"]').forEach(x=>x.checked=true);EVENTS.forEach(e=>chosenIds.add(e.Id));render();});
 document.getElementById('clear').addEventListener('click',()=>{document.querySelectorAll('input[name="category"]').forEach(x=>x.checked=false);chosenIds.clear();render();});
-document.getElementById('search').addEventListener('input',render);
-document.getElementById('selectVisible').addEventListener('click',()=>{const chosen=selectedCategories();EVENTS.filter(e=>chosen.has(e.Category)&&clubAllowed(e)).forEach(e=>chosenIds.add(e.Id));render();});
-document.getElementById('clearVisible').addEventListener('click',()=>{const chosen=selectedCategories();EVENTS.filter(e=>chosen.has(e.Category)&&clubAllowed(e)).forEach(e=>chosenIds.delete(e.Id));render();});
+document.getElementById('search').addEventListener('input',render);document.getElementById('clubPrefix').addEventListener('change',()=>{document.getElementById('prefixOverrides').hidden=!document.getElementById('clubPrefix').checked;render();});
+document.getElementById('selectVisible').addEventListener('click',()=>{const chosen=selectedCategories();EVENTS.filter(e=>chosen.has(e.Category)&&clubVisible(e)).forEach(e=>chosenIds.add(e.Id));render();});
+document.getElementById('clearVisible').addEventListener('click',()=>{const chosen=selectedCategories();EVENTS.filter(e=>chosen.has(e.Category)&&clubVisible(e)).forEach(e=>chosenIds.delete(e.Id));render();});
 function renderGroups(){
  const root=document.getElementById('eventGroups');root.replaceChildren();const chosen=selectedCategories();
  if(!chosen.size){root.append(make('p','Select at least one event type above to display its individual events.','muted'));return;}
  for(const category of categories.filter(c=>chosen.has(c))){
   const events=EVENTS.filter(e=>e.Category===category);const section=make('section',undefined,'event-group');
-  const clubBox=make('div',undefined,'club-filter');clubBox.append(make('strong','Filter by club: '));
-  const clubs=[...new Set(events.map(e=>clubName(e)))].sort();
-  for(const club of clubs){const label=make('label',undefined,'club-choice');const cb=make('input');cb.type='checkbox';cb.checked=!excludedClubs.has(category+'|'+club);cb.addEventListener('change',()=>{const key=category+'|'+club;if(cb.checked)excludedClubs.delete(key);else excludedClubs.add(key);render();});label.append(cb,document.createTextNode(club+' ('+events.filter(e=>clubName(e)===club).length+')'));clubBox.append(label);}
-  section.append(clubBox);
-  section.append(make('h3',`${category} (${events.filter(e=>chosenIds.has(e.Id)).length} of ${events.length} selected)`));
-  for(const e of events.filter(clubAllowed)){const label=make('label',undefined,'event-row');const input=make('input');input.type='checkbox';input.checked=chosenIds.has(e.Id);input.setAttribute('aria-label',`Select ${e.Title} on ${e.StartDate}`);
+  const filter=make('div',undefined,'club-filter');filter.append(make('strong','Clubs: '));
+  for(const club of [...new Set(events.map(clubLabel))].sort()){
+   const label=make('label',undefined,'club-choice'),cb=make('input');cb.type='checkbox';cb.checked=!hiddenClubs.has(category+'|'+club);
+   cb.addEventListener('change',()=>{const key=category+'|'+club;if(cb.checked)hiddenClubs.delete(key);else hiddenClubs.add(key);render();});
+   label.append(cb,document.createTextNode(club+' ('+events.filter(e=>clubLabel(e)===club).length+')'));filter.append(label);
+  }
+  section.append(filter);
+  section.append(make('h3',`${category} (${events.filter(e=>clubVisible(e)&&chosenIds.has(e.Id)).length} of ${events.filter(clubVisible).length} selected)`));
+  for(const e of events.filter(clubVisible)){const label=make('label',undefined,'event-row');const input=make('input');input.type='checkbox';input.checked=chosenIds.has(e.Id);input.setAttribute('aria-label',`Select ${e.Title} on ${e.StartDate}`);
    input.addEventListener('change',()=>{if(input.checked)chosenIds.add(e.Id);else chosenIds.delete(e.Id);render();});
-   const detail=make('span');detail.append(make('strong',e.Title));detail.append(make('small',e.StartDate+(e.EndDate!==e.StartDate?' to '+e.EndDate:'')+' | '+(e.Club||'Club not specified')+' | '+(e.Range||'Range not specified')));
+   const detail=make('span');detail.append(make('strong',displayTitle(e)));detail.append(make('small',e.StartDate+(e.EndDate!==e.StartDate?' to '+e.EndDate:'')+' | '+(e.Club||'Club not specified')+' | '+(e.Range||'Range not specified')));
    label.append(input,detail);section.append(label);
   }root.append(section);
  }
 }
 
-function render(){renderGroups();const list=selectedEvents();const term=document.getElementById('search').value.trim().toLowerCase();const shown=list.filter(e=>[e.Title,e.Category,e.Club,e.Range,e.Province].join(' ').toLowerCase().includes(term));document.getElementById('count').textContent=`${list.length} individual events selected across ${selectedCategories().size} enabled types`;preview.replaceChildren();for(const e of shown.slice(0,100)){const tr=make('tr');for(const v of [e.StartDate+(e.EndDate!==e.StartDate?' to '+e.EndDate:''),e.Title,e.Category,e.Club,e.Range])tr.append(make('td',v));preview.append(tr);}document.getElementById('previewNote').textContent=shown.length>100?'Showing first 100 matches. All selected events will be exported.':shown.length+' matching events shown.';}
+function render(){renderGroups();const list=selectedEvents();const term=document.getElementById('search').value.trim().toLowerCase();const shown=list.filter(e=>[e.Title,e.Category,e.Club,e.Range,e.Province].join(' ').toLowerCase().includes(term));document.getElementById('count').textContent=`${list.length} individual events selected across ${selectedCategories().size} enabled types`;preview.replaceChildren();for(const e of shown.slice(0,100)){const tr=make('tr');for(const v of [e.StartDate+(e.EndDate!==e.StartDate?' to '+e.EndDate:''),displayTitle(e),e.Category,e.Club,e.Range])tr.append(make('td',v));preview.append(tr);}document.getElementById('previewNote').textContent=shown.length>100?'Showing first 100 matches. All selected events will be exported.':shown.length+' matching events shown.';}
 function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));}
 function icsDate(s,add=0){const d=parseDate(s);d.setUTCDate(d.getUTCDate()+add);return d.toISOString().slice(0,10).replaceAll('-','');}
 function csvDate(s){const [y,m,d]=s.split('-');return `${m}/${d}/${y}`;}
 function escapeIcs(s){return String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
 function description(e){return `Category: ${e.Category}\nClub: ${e.Club}\nProvince: ${e.Province}\nLevel: ${e.Level}\nRange: ${e.Range}\nNotes: ${e.Notes}\nSource: ${e.Source}`;}
 function foldIcs(line){const encoder=new TextEncoder();let output='',part='',length=0;for(const ch of line){const n=encoder.encode(ch).length;if(length+n>73){output+=part+'\r\n';part=' ';length=1;}part+=ch;length+=n;}return output+part;}
-function makeIcs(events){const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KSSC//Calendar Exporter//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];for(const e of events){lines.push('BEGIN:VEVENT',`UID:${e.Id}@kssc-calendar.local`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${icsDate(e.StartDate)}`,`DTEND;VALUE=DATE:${icsDate(e.EndDate,1)}`,`SUMMARY:${escapeIcs(e.Title)}`,`DESCRIPTION:${escapeIcs(description(e))}`,`LOCATION:${escapeIcs(e.Range)}`,'TRANSP:TRANSPARENT','END:VEVENT');}lines.push('END:VCALENDAR');return lines.map(foldIcs).join('\r\n')+'\r\n';}
+function makeIcs(events){const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KSSC//Calendar Exporter//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];for(const e of events){lines.push('BEGIN:VEVENT',`UID:${e.Id}@kssc-calendar.local`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${icsDate(e.StartDate)}`,`DTEND;VALUE=DATE:${icsDate(e.EndDate,1)}`,`SUMMARY:${escapeIcs(displayTitle(e))}`,`DESCRIPTION:${escapeIcs(description(e))}`,`LOCATION:${escapeIcs(e.Range)}`,'TRANSP:TRANSPARENT','END:VEVENT');}lines.push('END:VCALENDAR');return lines.map(foldIcs).join('\r\n')+'\r\n';}
 function escapeCsv(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"';}
-function makeCsv(events,kind){const google=kind==='google';const header=google?['Subject','Start Date','Start Time','End Date','End Time','All Day Event','Description','Location','Private']:['Subject','Start Date','Start Time','End Date','End Time','All day event','Description','Location'];const rows=events.map(e=>[e.Title,csvDate(e.StartDate),google?'':'12:00 AM',csvDate(e.EndDate),google?'':'11:59 PM','True',description(e),e.Range,...(google?['False']:[])]);return [header,...rows].map(row=>row.map(escapeCsv).join(',')).join('\r\n')+'\r\n';}
+function makeCsv(events,kind){const google=kind==='google';const header=google?['Subject','Start Date','Start Time','End Date','End Time','All Day Event','Description','Location','Private']:['Subject','Start Date','Start Time','End Date','End Time','All day event','Description','Location'];const rows=events.map(e=>[displayTitle(e),csvDate(e.StartDate),google?'':'12:00 AM',csvDate(e.EndDate),google?'':'11:59 PM','True',description(e),e.Range,...(google?['False']:[])]);return [header,...rows].map(row=>row.map(escapeCsv).join(',')).join('\r\n')+'\r\n';}
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 document.getElementById('download').addEventListener('click',()=>{const events=selectedEvents();const formats=[...document.querySelectorAll('input[name="format"]:checked')].map(e=>e.value);if(!events.length){status.textContent='Please select at least one event type.';return;}if(!formats.length){status.textContent='Please select at least one export format.';return;}for(const f of formats){const name=`KSSC_2027_${f}`;if(f==='ics')download(name+'.ics',makeIcs(events),'text/calendar;charset=utf-8');else download(name+'.csv','\ufeff'+makeCsv(events,f),'text/csv;charset=utf-8');}status.textContent=`Generated ${formats.length} file(s) containing ${events.length} events. Check your Downloads folder. Browser settings may ask you to allow multiple downloads.`;});
-async function loadEvents(){try{status.textContent='Loading events.csv...';document.getElementById('download').disabled=true;const response=await fetch('./events.csv',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);EVENTS=parseCsv((await response.text()).replace(/^\uFEFF/,''));if(!EVENTS.length||!EVENTS[0].Id||!EVENTS[0].Category)throw Error('Invalid CSV headers');categories=[...new Set(EVENTS.map(e=>e.Category))].sort();buildCategories();render();document.getElementById('download').disabled=false;status.textContent=`Loaded ${EVENTS.length} events.`;}catch(e){status.textContent='Unable to load events.csv: '+e.message;}}
-function parseCsv(text){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(field);field='';}else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[];}else field+=c;}if(quoted)throw Error('Unclosed CSV quote');if(field||row.length){row.push(field);rows.push(row);}const header=rows.shift();if(!header)return [];return rows.map((r,i)=>{if(r.length!==header.length)throw Error('CSV column count on row '+(i+2));return Object.fromEntries(header.map((h,j)=>[h,r[j]]));});}
+function applyRecords(records,source){EVENTS=records;categories=[...new Set(EVENTS.map(e=>e.Category))].sort((a,b)=>a.localeCompare(b));chosenIds.clear();buildPrefixRows();buildCategories();render();document.getElementById('download').disabled=false;const msg=`Loaded ${EVENTS.length} events in ${categories.length} categories from ${source}.`;status.textContent=msg;document.getElementById('loadStatus').textContent=msg;}
+async function loadEvents(){
+ status.textContent='Loading events.csv...';document.getElementById('loadStatus').textContent='Loading events.csv...';document.getElementById('download').disabled=true;
+ try{const response=await fetch('./events.csv',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
+ const records=parseCsv((await response.text()).replace(/^\uFEFF/,''));
+ const required=['Id','StartDate','EndDate','Title','Category','Province','Club','Level','Range','Notes','Source'];
+ if(!records.length||required.some(k=>!(k in records[0])))throw Error('Missing required CSV columns');
+ applyRecords(records,'events.csv');
+ }catch(err){const msg='Unable to load events.csv: '+err.message+'. Check that events.csv is published alongside index.html.';status.textContent=msg;document.getElementById('loadStatus').textContent=msg;}
+}
+function parseCsv(text){const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}
+ else if(c==='"')quoted=true;else if(c===','){row.push(field);field='';}
+ else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[];}
+ else field+=c;}
+ if(quoted)throw Error('Unclosed CSV quotation mark');if(field||row.length){row.push(field);rows.push(row);}
+ const header=rows.shift();if(!header)return [];
+ return rows.map((values,i)=>{if(values.length!==header.length)throw Error('Column mismatch on CSV row '+(i+2));return Object.fromEntries(header.map((h,j)=>[h,values[j]]));});
+}
 loadEvents();
 </script></body></html>
