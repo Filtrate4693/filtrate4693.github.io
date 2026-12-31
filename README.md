@@ -8,12 +8,6 @@ A mobile-friendly GitHub Pages web app for selecting individual KSSC shooting ev
 - `events.csv`: Editable event records loaded automatically whenever the website opens.
 - `README.md`: These instructions.
 
-## Publish to GitHub Pages
-
-1. Upload `index.html`, `events.csv` and `README.md` to the same repository folder (normally the root).
-2. Under **Settings > Pages**, choose **Deploy from a branch**, `main`, and `/(root)`.
-3. Open the published website after deployment completes.
-
 ## Use
 
 1. All event categories are shown initially, but **individual events start unchecked**.
@@ -38,16 +32,6 @@ Id,StartDate,EndDate,Title,Category,Province,Club,Level,Range,Notes,Source
 - `Category` determines the group automatically. New category names create new groups.
 - Quote CSV values containing commas, double quotes or line breaks. Save the file as UTF-8 CSV.
 - Fields such as `Club`, `Range` and `Notes` may be blank.
-
-## Local testing
-
-Because the app loads `events.csv` using browser `fetch()`, do not open `index.html` using `file://`. Serve the directory over HTTP, for example:
-
-```sh
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000/` in a browser.
 
 ## Notes
 
