@@ -1,26 +1,626 @@
-<!doctype html><html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KSSC Calendar Exporter</title><style>
-:root{font-family:system-ui,Arial;color:#183b35;background:#f1f6f3}*{box-sizing:border-box}body{margin:0}header{background:#103a38;color:white;padding:25px 5%}h1{margin:0}main{max-width:1000px;margin:auto;padding:18px}.card{background:white;border-radius:12px;padding:20px;margin:15px 0;box-shadow:0 2px 10px #0001}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.choice,.event{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #d7e5df;border-radius:8px;cursor:pointer}.choice:has(input:checked),.event:has(input:checked){background:#e7f6ed}input[type=checkbox]{width:19px;height:19px;accent-color:#147a57;flex-shrink:0}.group{border:1px solid #d7e5df;border-radius:9px;margin:12px 0;overflow:hidden}.group h3{background:#eaf2ed;margin:0;padding:12px}.event{border:0;border-top:1px solid #d7e5df;border-radius:0}.event small{display:block;color:#506b63;margin-top:4px}button{background:#146e52;color:white;border:0;border-radius:8px;padding:12px 16px;cursor:pointer;margin:5px 5px 5px 0}button:disabled{opacity:.5}button.secondary{background:#dceae3;color:#174b39}#status{font-weight:600}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;text-align:left;padding:8px} .scroll{overflow:auto}.muted{color:#526c62}input:focus-visible,button:focus-visible{outline:3px solid orange}
-</style></head><body><header><h1>KSSC Calendar Exporter</h1><p>Choose disciplines and individual events, then download your calendar.</p></header><main>
-<section class="card"><h2>1. Event categories</h2><p class="muted">All categories are visible initially; individual events start unchecked.</p><div id="categories" class="grid"></div><button id="allCategories" class="secondary">Show all categories</button><button id="noCategories" class="secondary">Hide all categories</button></section>
-<section class="card"><h2>2. Choose individual events</h2><button id="allEvents" class="secondary">Select all visible events</button><button id="noEvents" class="secondary">Clear visible events</button><div id="groups"></div></section>
-<section class="card"><h2>3. Calendar formats</h2><div class="grid"><label class="choice"><input name="format" type="checkbox" value="ics" checked>ICS (Google, Apple, Samsung, Outlook)</label><label class="choice"><input name="format" type="checkbox" value="google">Google CSV</label><label class="choice"><input name="format" type="checkbox" value="outlook">Outlook CSV</label></div><p class="muted">Events are exported as all-day. CSV dates use MM/DD/YYYY.</p><button id="export" disabled>Generate and download</button><p id="status" role="status" aria-live="polite">Loading events.csv...</p></section>
-<section class="card"><h2>4. Selected events preview</h2><p id="count"></p><label>Search preview <input id="search" type="search" placeholder="Event, club or range"></label><div class="scroll"><table><thead><tr><th>Dates</th><th>Event</th><th>Category</th><th>Club</th><th>Range</th></tr></thead><tbody id="preview"></tbody></table></div></section>
-<p class="muted">Calendar data is read from events.csv on page load. Import into a test calendar first to avoid duplicates.</p></main><script>
-'use strict';let events=[],categories=[];const selected=new Set(),enabled=new Set();const $=id=>document.getElementById(id);const required=['Id','StartDate','EndDate','Title','Category','Province','Club','Level','Range','Notes','Source'];
-function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;}
-function csvParse(text){let rows=[],row=[],field='',quoted=false;text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(field);field='';}else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);field='';if(row.some(v=>v!==''))rows.push(row);row=[];}else field+=c;}if(quoted)throw Error('Unclosed CSV quote');if(field||row.length){row.push(field);rows.push(row);}const header=rows.shift();if(!header)return [];return rows.map((r,i)=>{if(r.length!==header.length)throw Error('CSV column mismatch on line '+(i+2));return Object.fromEntries(header.map((h,j)=>[h,r[j]]));});}
-function checkbox(label,checked,change){const wrapper=el('label');wrapper.className='choice';const input=el('input');input.type='checkbox';input.checked=false;input.addEventListener('change',()=>change(input.checked));wrapper.append(input,document.createTextNode(label));return wrapper;}
-function buildCategories(){const root=$('categories');root.replaceChildren();for(const c of categories){root.append(checkbox(c+' ('+events.filter(e=>e.Category===c).length+')',enabled.has(c),yes=>{if(yes)enabled.add(c);else enabled.delete(c);render();}));}}
-function render(){buildCategories();const groups=$('groups');groups.replaceChildren();for(const c of categories.filter(c=>enabled.has(c))){const group=el('section');group.className='group';const subset=events.filter(e=>e.Category===c);group.append(el('h3',`${c} (${subset.filter(e=>selected.has(e.Id)).length}/${subset.length} selected)`));for(const e of subset){const label=checkbox('',selected.has(e.Id),yes=>{if(yes)selected.add(e.Id);else selected.delete(e.Id);render();});label.className='event';const detail=el('span');const title=el('strong',e.Title);const info=el('small',`${e.StartDate}${e.EndDate!==e.StartDate?' to '+e.EndDate:''} | ${e.Club||'Club not specified'} | ${e.Range||'Range not specified'}`);detail.append(title,info);label.append(detail);group.append(label);}groups.append(group);}if(!enabled.size)groups.append(el('p','Select a category to display its events.'));const chosen=events.filter(e=>enabled.has(e.Category)&&selected.has(e.Id));$('count').textContent=chosen.length+' events selected';const term=$('search').value.toLowerCase();const preview=$('preview');preview.replaceChildren();for(const e of chosen.filter(e=>[e.Title,e.Category,e.Club,e.Range].join(' ').toLowerCase().includes(term))){const tr=el('tr');for(const value of [e.StartDate+(e.EndDate!==e.StartDate?' to '+e.EndDate:''),e.Title,e.Category,e.Club,e.Range])tr.append(el('td',value));preview.append(tr);}}
-function description(e){return `Category: ${e.Category}\nClub: ${e.Club}\nProvince: ${e.Province}\nLevel: ${e.Level}\nRange: ${e.Range}\nNotes: ${e.Notes}\nSource: ${e.Source}`;}
-function dateIcs(s,plus=0){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+plus);return d.toISOString().slice(0,10).replace(/-/g,'');}
-function escapeIcs(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
-function fold(line){let out='',part='',size=0;for(const ch of line){const n=new TextEncoder().encode(ch).length;if(size+n>73){out+=part+'\r\n';part=' ';size=1;}part+=ch;size+=n;}return out+part;}
-function ics(list){const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KSSC//Calendar Exporter//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');for(const e of list)lines.push('BEGIN:VEVENT',`UID:${e.Id}@kssc-calendar.local`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${dateIcs(e.StartDate)}`,`DTEND;VALUE=DATE:${dateIcs(e.EndDate,1)}`,`SUMMARY:${escapeIcs(e.Title)}`,`DESCRIPTION:${escapeIcs(description(e))}`,`LOCATION:${escapeIcs(e.Range)}`,'TRANSP:TRANSPARENT','END:VEVENT');lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';}
-function csvDate(s){const [y,m,d]=s.split('-');return `${m}/${d}/${y}`;}
-function csvExport(list,google){const header=['Subject','Start Date','Start Time','End Date','End Time',google?'All Day Event':'All day event','Description','Location',...(google?['Private']:[])];const rows=list.map(e=>[e.Title,csvDate(e.StartDate),google?'':'12:00 AM',csvDate(e.EndDate),google?'':'11:59 PM','True',description(e),e.Range,...(google?['False']:[])]);return [header,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';}
-function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-$('allCategories').onclick=()=>{categories.forEach(c=>enabled.add(c));render();};$('noCategories').onclick=()=>{enabled.clear();render();};$('allEvents').onclick=()=>{events.filter(e=>enabled.has(e.Category)).forEach(e=>selected.add(e.Id));render();};$('noEvents').onclick=()=>{events.filter(e=>enabled.has(e.Category)).forEach(e=>selected.delete(e.Id));render();};$('search').oninput=render;
-$('export').onclick=()=>{const chosen=events.filter(e=>enabled.has(e.Category)&&selected.has(e.Id));const formats=[...document.querySelectorAll('input[name="format"]:checked')].map(x=>x.value);if(!chosen.length||!formats.length){$('status').textContent='Select at least one individual event and one format.';return;}for(const f of formats){if(f==='ics')download('KSSC_calendar.ics',ics(chosen),'text/calendar;charset=utf-8');else download('KSSC_'+f+'.csv','\uFEFF'+csvExport(chosen,f==='google'),'text/csv;charset=utf-8');}$('status').textContent=`Generated ${formats.length} file(s) with ${chosen.length} events.`;};
-async function load(){try{const r=await fetch('./events.csv',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const rows=csvParse(await r.text());if(!rows.length||required.some(k=>!(k in rows[0])))throw Error('Missing required CSV columns');if(rows.some(e=>!e.Id||!e.Title||!e.Category||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.StartDate)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.EndDate)))throw Error('Invalid event data');events=rows;categories=[...new Set(events.map(e=>e.Category))].sort();categories.forEach(c=>enabled.add(c));render();$('export').disabled=false;$('status').textContent=`Loaded ${events.length} events from events.csv.`;}catch(e){$('status').textContent='Unable to load events.csv: '+e.message+'. Publish both files together or use a local HTTP server.';}}load();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KSSC Calendar Exporter</title>
+
+  <style>
+    :root {
+      font-family: system-ui, Arial;
+      color: #183b35;
+      background: #f1f6f3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    header {
+      background: #103a38;
+      color: white;
+      padding: 25px 5%;
+    }
+
+    h1 {
+      margin: 0;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 2px 10px #0001;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .choice,
+    .event {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border: 1px solid #d7e5df;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .choice:has(input:checked),
+    .event:has(input:checked) {
+      background: #e7f6ed;
+    }
+
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #147a57;
+      flex-shrink: 0;
+    }
+
+    .group {
+      border: 1px solid #d7e5df;
+      border-radius: 9px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .group h3 {
+      background: #eaf2ed;
+      margin: 0;
+      padding: 12px;
+    }
+
+    .event {
+      border: 0;
+      border-top: 1px solid #d7e5df;
+      border-radius: 0;
+    }
+
+    .event small {
+      display: block;
+      color: #506b63;
+      margin-top: 4px;
+    }
+
+    button {
+      background: #146e52;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    button.secondary {
+      background: #dceae3;
+      color: #174b39;
+    }
+
+    #status {
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      padding: 8px;
+    }
+
+    .scroll {
+      overflow: auto;
+    }
+
+    .muted {
+      color: #526c62;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid orange;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>KSSC Calendar Exporter</h1>
+    <p>Choose disciplines and individual events, then download your calendar.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Event categories</h2>
+      <p class="muted">
+        All categories are visible initially; individual events start unchecked.
+      </p>
+      <div id="categories" class="grid"></div>
+      <button id="allCategories" class="secondary">Show all categories</button>
+      <button id="noCategories" class="secondary">Hide all categories</button>
+    </section>
+
+    <section class="card">
+      <h2>2. Choose individual events</h2>
+      <button id="allEvents" class="secondary">Select all visible events</button>
+      <button id="noEvents" class="secondary">Clear visible events</button>
+      <div id="groups"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Calendar formats</h2>
+      <div class="grid">
+        <label class="choice">
+          <input name="format" type="checkbox" value="ics" checked>
+          ICS (Google, Apple, Samsung, Outlook)
+        </label>
+        <label class="choice">
+          <input name="format" type="checkbox" value="google">
+          Google CSV
+        </label>
+        <label class="choice">
+          <input name="format" type="checkbox" value="outlook">
+          Outlook CSV
+        </label>
+      </div>
+      <p class="muted">Events are exported as all-day. CSV dates use MM/DD/YYYY.</p>
+      <button id="export" disabled>Generate and download</button>
+      <p id="status" role="status" aria-live="polite">Loading events.csv...</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Selected events preview</h2>
+      <p id="count"></p>
+      <label>
+        Search preview
+        <input id="search" type="search" placeholder="Event, club or range">
+      </label>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Dates</th>
+              <th>Event</th>
+              <th>Category</th>
+              <th>Club</th>
+              <th>Range</th>
+            </tr>
+          </thead>
+          <tbody id="preview"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="muted">
+      Calendar data is read from events.csv on page load. Import into a test calendar
+      first to avoid duplicates.
+    </p>
+  </main>
+
+  <script>
+    'use strict';
+
+    let events = [], categories = [];
+    const selected = new Set(), enabled = new Set();
+    const $ = id => document.getElementById(id);
+    const required = [
+      'Id',
+      'StartDate',
+      'EndDate',
+      'Title',
+      'Category',
+      'Province',
+      'Club',
+      'Level',
+      'Range',
+      'Notes',
+      'Source'
+    ];
+
+    function el(tag, text) {
+      const x = document.createElement(tag);
+      if (text !== undefined) x.textContent = text;
+      return x;
+    }
+
+    function csvParse(text) {
+      let rows = [], row = [], field = '', quoted = false;
+      text = text.replace(/^\uFEFF/, '');
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+
+        if (quoted) {
+          if (c === '"' && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            quoted = false;
+          } else {
+            field += c;
+          }
+        } else if (c === '"') {
+          quoted = true;
+        } else if (c === ',') {
+          row.push(field);
+          field = '';
+        } else if (c === '\r' || c === '\n') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field);
+          field = '';
+          if (row.some(v => v !== '')) rows.push(row);
+          row = [];
+        } else {
+          field += c;
+        }
+      }
+
+      if (quoted) throw Error('Unclosed CSV quote');
+      if (field || row.length) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      const header = rows.shift();
+      if (!header) return [];
+
+      return rows.map((r, i) => {
+        if (r.length !== header.length) {
+          throw Error('CSV column mismatch on line ' + (i + 2));
+        }
+        return Object.fromEntries(header.map((h, j) => [h, r[j]]));
+      });
+    }
+
+    function checkbox(label, checked, change) {
+      const wrapper = el('label');
+      wrapper.className = 'choice';
+      const input = el('input');
+      input.type = 'checkbox';
+      input.checked = checked;
+      input.addEventListener('change', () => change(input.checked));
+      wrapper.append(input, document.createTextNode(label));
+      return wrapper;
+    }
+
+    function buildCategories() {
+      const root = $('categories');
+      root.replaceChildren();
+
+      for (const c of categories) {
+        root.append(checkbox(
+          c + ' (' + events.filter(e => e.Category === c).length + ')',
+          enabled.has(c),
+          yes => {
+            if (yes) enabled.add(c);
+            else enabled.delete(c);
+            render();
+          }
+        ));
+      }
+    }
+
+    function render() {
+      buildCategories();
+      const groups = $('groups');
+      groups.replaceChildren();
+
+      for (const c of categories.filter(c => enabled.has(c))) {
+        const group = el('section');
+        group.className = 'group';
+        const subset = events.filter(e => e.Category === c);
+        group.append(el(
+          'h3',
+          `${c} (${subset.filter(e => selected.has(e.Id)).length}/${subset.length} selected)`
+        ));
+
+        for (const e of subset) {
+          const label = checkbox(
+            '',
+            selected.has(e.Id),
+            yes => {
+              if (yes) selected.add(e.Id);
+              else selected.delete(e.Id);
+              render();
+            }
+          );
+          label.className = 'event';
+          const detail = el('span');
+          const title = el('strong', e.Title);
+          const info = el(
+            'small',
+            `${e.StartDate}${e.EndDate !== e.StartDate ? ' to ' + e.EndDate : ''} | ${e.Club || 'Club not specified'} | ${e.Range || 'Range not specified'}`
+          );
+          detail.append(title, info);
+          label.append(detail);
+          group.append(label);
+        }
+
+        groups.append(group);
+      }
+
+      if (!enabled.size) {
+        groups.append(el('p', 'Select a category to display its events.'));
+      }
+
+      const chosen = events.filter(
+        e => enabled.has(e.Category) && selected.has(e.Id)
+      );
+      $('count').textContent = chosen.length + ' events selected';
+
+      const term = $('search').value.toLowerCase();
+      const preview = $('preview');
+      preview.replaceChildren();
+
+      for (const e of chosen.filter(
+        e => [e.Title, e.Category, e.Club, e.Range]
+          .join(' ')
+          .toLowerCase()
+          .includes(term)
+      )) {
+        const tr = el('tr');
+
+        for (const value of [
+          e.StartDate + (e.EndDate !== e.StartDate ? ' to ' + e.EndDate : ''),
+          e.Title,
+          e.Category,
+          e.Club,
+          e.Range
+        ]) {
+          tr.append(el('td', value));
+        }
+
+        preview.append(tr);
+      }
+    }
+
+    function description(e) {
+      return `Category: ${e.Category}
+Club: ${e.Club}
+Province: ${e.Province}
+Level: ${e.Level}
+Range: ${e.Range}
+Notes: ${e.Notes}
+Source: ${e.Source}`;
+    }
+
+    function dateIcs(s, plus = 0) {
+      const d = new Date(s + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + plus);
+      return d.toISOString().slice(0, 10).replace(/-/g, '');
+    }
+
+    function escapeIcs(s) {
+      return String(s || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,');
+    }
+
+    function fold(line) {
+      let out = '', part = '', size = 0;
+
+      for (const ch of line) {
+        const n = new TextEncoder().encode(ch).length;
+
+        if (size + n > 73) {
+          out += part + '\r\n';
+          part = ' ';
+          size = 1;
+        }
+
+        part += ch;
+        size += n;
+      }
+
+      return out + part;
+    }
+
+    function ics(list) {
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//KSSC//Calendar Exporter//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH'
+      ];
+      const now = new Date()
+        .toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d{3}/, '');
+
+      for (const e of list) {
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${e.Id}@kssc-calendar.local`,
+          `DTSTAMP:${now}`,
+          `DTSTART;VALUE=DATE:${dateIcs(e.StartDate)}`,
+          `DTEND;VALUE=DATE:${dateIcs(e.EndDate, 1)}`,
+          `SUMMARY:${escapeIcs(e.Title)}`,
+          `DESCRIPTION:${escapeIcs(description(e))}`,
+          `LOCATION:${escapeIcs(e.Range)}`,
+          'TRANSP:TRANSPARENT',
+          'END:VEVENT'
+        );
+      }
+
+      lines.push('END:VCALENDAR');
+      return lines.map(fold).join('\r\n') + '\r\n';
+    }
+
+    function csvDate(s) {
+      const [y, m, d] = s.split('-');
+      return `${m}/${d}/${y}`;
+    }
+
+    function csvExport(list, google) {
+      const header = [
+        'Subject',
+        'Start Date',
+        'Start Time',
+        'End Date',
+        'End Time',
+        google ? 'All Day Event' : 'All day event',
+        'Description',
+        'Location',
+        ...(google ? ['Private'] : [])
+      ];
+      const rows = list.map(e => [
+        e.Title,
+        csvDate(e.StartDate),
+        google ? '' : '12:00 AM',
+        csvDate(e.EndDate),
+        google ? '' : '11:59 PM',
+        'True',
+        description(e),
+        e.Range,
+        ...(google ? ['False'] : [])
+      ]);
+
+      return [header, ...rows]
+        .map(r => r.map(
+          v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+        ).join(','))
+        .join('\r\n') + '\r\n';
+    }
+
+    function download(name, text, type) {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = el('a');
+      a.href = url;
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    $('allCategories').onclick = () => {
+      categories.forEach(c => enabled.add(c));
+      render();
+    };
+
+    $('noCategories').onclick = () => {
+      enabled.clear();
+      render();
+    };
+
+    $('allEvents').onclick = () => {
+      events
+        .filter(e => enabled.has(e.Category))
+        .forEach(e => selected.add(e.Id));
+      render();
+    };
+
+    $('noEvents').onclick = () => {
+      events
+        .filter(e => enabled.has(e.Category))
+        .forEach(e => selected.delete(e.Id));
+      render();
+    };
+
+    $('search').oninput = render;
+
+    $('export').onclick = () => {
+      const chosen = events.filter(
+        e => enabled.has(e.Category) && selected.has(e.Id)
+      );
+      const formats = [...document.querySelectorAll(
+        'input[name="format"]:checked'
+      )].map(x => x.value);
+
+      if (!chosen.length || !formats.length) {
+        $('status').textContent =
+          'Select at least one individual event and one format.';
+        return;
+      }
+
+      for (const f of formats) {
+        if (f === 'ics') {
+          download(
+            'KSSC_calendar.ics',
+            ics(chosen),
+            'text/calendar;charset=utf-8'
+          );
+        } else {
+          download(
+            'KSSC_' + f + '.csv',
+            '\uFEFF' + csvExport(chosen, f === 'google'),
+            'text/csv;charset=utf-8'
+          );
+        }
+      }
+
+      $('status').textContent =
+        `Generated ${formats.length} file(s) with ${chosen.length} events.`;
+    };
+
+    async function load() {
+      try {
+        const r = await fetch('./events.csv', { cache: 'no-store' });
+        if (!r.ok) throw Error('HTTP ' + r.status);
+
+        const rows = csvParse(await r.text());
+        if (!rows.length || required.some(k => !(k in rows[0]))) {
+          throw Error('Missing required CSV columns');
+        }
+
+        if (rows.some(
+          e => !e.Id ||
+            !e.Title ||
+            !e.Category ||
+            !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.StartDate) ||
+            !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.EndDate)
+        )) {
+          throw Error('Invalid event data');
+        }
+
+        events = rows;
+        categories = [
+          ...new Set(events.map(e => e.Category))
+        ].sort();
+        categories.forEach(c => enabled.add(c));
+        render();
+        $('export').disabled = false;
+        $('status').textContent =
+          `Loaded ${events.length} events from events.csv.`;
+      } catch (e) {
+        $('status').textContent =
+          'Unable to load events.csv: ' + e.message +
+          '. Publish both files together or use a local HTTP server.';
+      }
+    }
+
+    load();
+  </script>
+</body>
+
+</html>
